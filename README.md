@@ -9,6 +9,7 @@ python3 -m app demo
 python3 -m unittest -q
 python3 -m app seed
 python3 -m app call ride-advice --body '{"corridor":"EAST-LEVEE","at_m":1050,"direction":"outbound","version":"1.2","as_of":"2030-10-10T20:00:00+08:00","require_water":true}'
+python3 -m app call night-roster --role operator --body '{"shift":55}'
 docker compose up -d --build --wait
 ```
 
@@ -31,5 +32,9 @@ docker compose up -d --build --wait
 5. 20:04，调度发现 `bad-light.json` 里有较新的流明数据，隔离该次观测并提示勿按旧亮度推荐。
 6. 20:06，夜巡报告闸门硬件损坏，值班负责人签发关停指令。码表及手机均停止展示该站，缓存中的成功响应即刻失效。
 7. 20:09，接线端只允许骑手向 Wren 值守亭问询。过期照度下服务不会给出自动停靠建议。
+
+## 夜班预热名单
+
+北堤走廊有十二个公里段、每段二十个开放站，按里程两两结伴。`night-roster` 以班号选出二十个不同站做夜班预热，旧码表与新手机两代车机共用这份名单。每班覆盖全部 12 个公里段并凑齐 8 对搭档（该目标下的 Pareto 最优）；120 个班为一周期，每个站恰好入选 10 次、每对搭档恰好 8 次。名单是班号上的纯算术，同班号并发提交或回执重试结果一致；出单后关停某站，原班号重试不改站点，但两代车机回读都见关停且拿不到先前预热的特征。120 个连续新班从开班到回执的 95 分位耗时约 3 毫秒。规则与接口见 [夜班预热名单](docs/night-roster.md)。
 
 字段语义见 [字段契约](docs/feature-contracts.md)，排序及缓存细节见 [骑行建议](docs/nightly-advice.md)。源代码在 `domain/` 与 `runtime/`，复现用数据在 `fixtures/`。许可证为 [MIT](LICENSE)。

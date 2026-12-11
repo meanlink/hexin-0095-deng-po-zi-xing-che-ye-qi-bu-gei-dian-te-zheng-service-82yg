@@ -25,7 +25,7 @@ def quality(data):
 
 def compiled(station, schema, readings):
     kind, reasons = quality(readings)
-    canonical_values = {name: measurement["value"] for name, measurement in readings.items()}
+    canonical_values = {name: measurement.get("value") for name, measurement in readings.items()}
     canonical_values.update({"water": bool(station["water"]), "staff_dusk": bool(station["staff_dusk"])})
     projection = {
         key: contracts.encode(attribute, unit, canonical_values[attribute])

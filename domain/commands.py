@@ -1,5 +1,5 @@
 """Operations for the night patrol, survey desk and rider client."""
-from domain import advice, contracts, online, samples, stops
+from domain import advice, contracts, nightroster, online, samples, stops
 
 ADMIN = {"admin"}
 FIELD = {"admin", "operator"}
@@ -21,6 +21,7 @@ OPERATIONS = {
     "read-features": (online.fetch, RIDER),
     "freshness-desk": (online.freshness, FIELD),
     "warm-route": (online.warm, FIELD),
+    "night-roster": (nightroster.issue_roster, FIELD),
     "ride-advice": (advice.route_advice, RIDER),
     "arrival-advice": (advice.arrival_advice, RIDER),
     "compare-clients": (advice.compare, FIELD),
